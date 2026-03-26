@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect, useRef } from "react";
 import { Message } from "@/types";
 import { SourceCard } from "./SourceCard";
 import { RelatedResources } from "./RelatedResources";
@@ -12,10 +13,71 @@ interface MessageBubbleProps {
   conversationId: string;
 }
 
+/**
+ * Typewriter hook adapted from AIKit StreamingMessage component.
+ * Animates new characters as they arrive during SSE streaming.
+ */
+function useTypewriter(content: string, isStreaming: boolean, speed = 12) {
+  const [displayed, setDisplayed] = useState("");
+  const prevRef = useRef("");
+  const timerRef = useRef<NodeJS.Timeout>(undefined);
+
+  useEffect(() => {
+    // If not streaming or animation disabled, show content immediately
+    if (!isStreaming) {
+      setDisplayed(content);
+      prevRef.current = content;
+      return;
+    }
+
+    const prev = prevRef.current;
+    const newChars = content.slice(prev.length);
+
+    if (newChars.length > 0) {
+      let idx = 0;
+      const animate = () => {
+        if (idx < newChars.length) {
+          // Batch multiple chars per frame for fast streams
+          const batchSize = Math.max(1, Math.floor(newChars.length / 20));
+          idx = Math.min(idx + batchSize, newChars.length);
+          setDisplayed(prev + newChars.slice(0, idx));
+          timerRef.current = setTimeout(animate, speed);
+        } else {
+          prevRef.current = content;
+        }
+      };
+      animate();
+    } else if (content.length < prev.length) {
+      setDisplayed(content);
+      prevRef.current = content;
+    }
+
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [content, isStreaming, speed]);
+
+  // When streaming completes, ensure we show the full content
+  useEffect(() => {
+    if (!isStreaming && content) {
+      setDisplayed(content);
+      prevRef.current = content;
+    }
+  }, [isStreaming, content]);
+
+  return displayed;
+}
+
 export function MessageBubble({ message, conversationId }: MessageBubbleProps) {
   const isUser = message.role === "user";
+  const isStreaming = !!message.isStreaming;
+  const hasContent = message.content.length > 0;
 
-  if (message.isStreaming) {
+  // Typewriter animation for assistant messages during streaming
+  const displayedContent = useTypewriter(message.content, isStreaming);
+
+  // Streaming with no content yet — show loading indicator
+  if (isStreaming && !hasContent) {
     return (
       <div className="flex gap-3 px-4">
         <div className="w-8 h-8 rounded-full bg-[var(--primary)]/10 flex items-center justify-center shrink-0">
@@ -41,6 +103,9 @@ export function MessageBubble({ message, conversationId }: MessageBubbleProps) {
     );
   }
 
+  // Assistant message — with typewriter animation during streaming
+  const contentToRender = isStreaming ? displayedContent : message.content;
+
   return (
     <div className="flex gap-3 px-4">
       <div className="w-8 h-8 rounded-full bg-[var(--primary)]/10 flex items-center justify-center shrink-0">
@@ -49,34 +114,46 @@ export function MessageBubble({ message, conversationId }: MessageBubbleProps) {
       <div className="flex-1 max-w-[85%]">
         <div className="bg-[var(--muted)] px-4 py-3 rounded-2xl rounded-tl-md">
           <div className="markdown-content text-sm text-[var(--foreground)]">
-            {renderMarkdown(message.content)}
+            {renderMarkdown(contentToRender)}
           </div>
+          {isStreaming && (
+            <div className="mt-1">
+              <StreamingCursor />
+            </div>
+          )}
         </div>
-        {message.sources && message.sources.length > 0 && (
+        {!isStreaming && message.sources && message.sources.length > 0 && (
           <SourceCard sources={message.sources} />
         )}
-        {message.sources && message.sources.length > 1 && (
+        {!isStreaming && message.sources && message.sources.length > 1 && (
           <RelatedResources sources={message.sources} />
         )}
-        <FeedbackButtons
-          messageId={message.id}
-          conversationId={conversationId}
-          initialFeedback={message.feedback}
-        />
+        {!isStreaming && (
+          <FeedbackButtons
+            messageId={message.id}
+            conversationId={conversationId}
+            initialFeedback={message.feedback}
+          />
+        )}
       </div>
     </div>
   );
 }
 
+/** Blinking cursor shown at the end of streaming content */
+function StreamingCursor() {
+  return (
+    <span className="inline-block w-1.5 h-4 bg-[var(--primary)] rounded-sm animate-pulse align-text-bottom" />
+  );
+}
+
 function renderMarkdown(text: string): React.ReactNode {
-  // Simple markdown renderer for demo
   const lines = text.split("\n");
   const elements: React.ReactNode[] = [];
   let inList = false;
   let listItems: React.ReactNode[] = [];
 
   const processInline = (line: string): React.ReactNode => {
-    // Bold
     const parts = line.split(/(\*\*[^*]+\*\*)/g);
     return parts.map((part, i) => {
       if (part.startsWith("**") && part.endsWith("**")) {
@@ -89,7 +166,6 @@ function renderMarkdown(text: string): React.ReactNode {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
 
-    // Headings
     if (line.startsWith("### ")) {
       if (inList) {
         elements.push(<ul key={`list-${i}`}>{listItems}</ul>);
@@ -109,7 +185,6 @@ function renderMarkdown(text: string): React.ReactNode {
       continue;
     }
 
-    // Horizontal rule
     if (line.trim() === "---") {
       if (inList) {
         elements.push(<ul key={`list-${i}`}>{listItems}</ul>);
@@ -120,14 +195,12 @@ function renderMarkdown(text: string): React.ReactNode {
       continue;
     }
 
-    // List items
     if (line.startsWith("- ") || line.startsWith("* ")) {
       inList = true;
       listItems.push(<li key={i}>{processInline(line.slice(2))}</li>);
       continue;
     }
 
-    // Numbered list items
     if (/^\d+\.\s/.test(line)) {
       if (inList && listItems.length > 0) {
         elements.push(<ul key={`list-${i}`}>{listItems}</ul>);
@@ -138,7 +211,6 @@ function renderMarkdown(text: string): React.ReactNode {
       continue;
     }
 
-    // End list if we hit a non-list line
     if (inList) {
       const ListTag = listItems.length > 0 && /^\d/.test(lines[i - 1] || "") ? "ol" : "ul";
       elements.push(<ListTag key={`list-${i}`}>{listItems}</ListTag>);
@@ -146,16 +218,13 @@ function renderMarkdown(text: string): React.ReactNode {
       inList = false;
     }
 
-    // Empty line
     if (line.trim() === "") {
       continue;
     }
 
-    // Regular paragraph
     elements.push(<p key={i}>{processInline(line)}</p>);
   }
 
-  // Close any remaining list
   if (inList && listItems.length > 0) {
     elements.push(<ul key="list-end">{listItems}</ul>);
   }
