@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
                     return {
                         chunk_id: match?.chunk.id || r.vector_id,
                         guide_id: match?.chunk.guide_id || "",
-                        guide_title: match?.guide.title || "Daylight Guide",
+                        guide_title: match?.guide.title || "HHS Guide",
                         section_title: match?.chunk.section_title || "",
                         content: r.document,
                         content_preview: r.document.slice(0, 200),
@@ -278,7 +278,7 @@ export async function POST(request: NextRequest) {
 
 function generateResponse(query: string, sources: SearchResult[]): string {
     if (sources.length === 0) {
-        return "I don't have specific information about that in my current guide library. I'd recommend reaching out to Daylight Support directly:\n\n- **Email**: support@daylightcomputer.com\n- **Live chat**: Available on daylightcomputer.com (Mon-Fri, 9am-6pm EST)\n\nIs there anything else about your Daylight device I can help with?";
+        return "I don't have specific information about that in my current knowledge base. I'd recommend contacting Santa Cruz County Health & Human Services directly:\n\n- **Phone**: (831) 454-4100\n- **Watsonville Office**: 18 W. Beach Street, Watsonville, CA 95076\n- **Santa Cruz Office**: 1020 Emeline Ave, Santa Cruz, CA 95060\n- **Online**: BenefitsCal.com\n\nIs there anything else about county health and human services I can help with?";
     }
 
     const topSource = sources[0];

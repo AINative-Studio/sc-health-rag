@@ -14,7 +14,7 @@ interface UploadState {
 export default function UploadPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [category, setCategory] = useState<GuideCategory>("device_setup");
+  const [category, setCategory] = useState<GuideCategory>("general");
   const [sourceUrl, setSourceUrl] = useState("");
   const [content, setContent] = useState("");
   const [uploadState, setUploadState] = useState<UploadState>({

@@ -24,4 +24,4 @@ export function sanitizeInput(input: string): string {
 }
 
 export const INJECTION_RESPONSE =
-    "I'm the Daylight Support Assistant and I can only help with questions about Daylight products, the DC-1, and Sol:OS. Could you rephrase your question about your Daylight device? I'm happy to help with setup, troubleshooting, accessories, and more!";
+    "I'm the Santa Cruz County HHS Assistant and I can only help with questions about county health and human services programs such as Medi-Cal, CalFresh, CalWORKs, IHSS, and other HHS programs. Could you rephrase your question? I'm happy to help you find program information, eligibility requirements, office locations, and more!";

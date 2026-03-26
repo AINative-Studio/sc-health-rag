@@ -5,7 +5,7 @@ export interface Guide {
   category: GuideCategory;
   source_url: string;
   file_key: string;
-  content_type: "pdf" | "txt" | "md";
+  content_type: "pdf" | "txt" | "md" | "html";
   status: "processing" | "ready" | "error";
   chunk_count: number;
   metadata: Record<string, unknown>;
@@ -14,26 +14,35 @@ export interface Guide {
 }
 
 export type GuideCategory =
-  | "device_setup"
-  | "ethernet"
-  | "apps"
-  | "troubleshooting"
-  | "solos";
+  | "medi_cal"
+  | "calfresh"
+  | "calworks"
+  | "general_assistance"
+  | "ihss"
+  | "adult_services"
+  | "child_welfare"
+  | "general";
 
 export const CATEGORY_LABELS: Record<GuideCategory, string> = {
-  device_setup: "Device Setup",
-  ethernet: "Ethernet",
-  apps: "Apps",
-  troubleshooting: "Troubleshooting",
-  solos: "Sol:OS",
+  medi_cal: "Medi-Cal",
+  calfresh: "CalFresh",
+  calworks: "CalWORKs",
+  general_assistance: "General Assistance",
+  ihss: "IHSS",
+  adult_services: "Adult Services",
+  child_welfare: "Child Welfare",
+  general: "General Info",
 };
 
 export const CATEGORY_COLORS: Record<GuideCategory, string> = {
-  device_setup: "bg-blue-100 text-blue-700",
-  ethernet: "bg-purple-100 text-purple-700",
-  apps: "bg-green-100 text-green-700",
-  troubleshooting: "bg-red-100 text-red-700",
-  solos: "bg-amber-100 text-amber-700",
+  medi_cal: "bg-blue-100 text-blue-700",
+  calfresh: "bg-green-100 text-green-700",
+  calworks: "bg-purple-100 text-purple-700",
+  general_assistance: "bg-amber-100 text-amber-700",
+  ihss: "bg-teal-100 text-teal-700",
+  adult_services: "bg-rose-100 text-rose-700",
+  child_welfare: "bg-indigo-100 text-indigo-700",
+  general: "bg-gray-100 text-gray-700",
 };
 
 export interface GuideChunk {
@@ -93,7 +102,7 @@ export interface IngestRequest {
   category: GuideCategory;
   source_url?: string;
   content: string;
-  content_type: "pdf" | "txt" | "md";
+  content_type: "pdf" | "txt" | "md" | "html";
 }
 
 export interface SearchResult {

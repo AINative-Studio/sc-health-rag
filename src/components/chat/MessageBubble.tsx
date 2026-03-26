@@ -5,7 +5,7 @@ import { SourceCard } from "./SourceCard";
 import { RelatedResources } from "./RelatedResources";
 import { FeedbackButtons } from "./FeedbackButtons";
 import { StreamingIndicator } from "./StreamingIndicator";
-import { Sun, User } from "lucide-react";
+import { Heart, User } from "lucide-react";
 
 interface MessageBubbleProps {
   message: Message;
@@ -19,7 +19,7 @@ export function MessageBubble({ message, conversationId }: MessageBubbleProps) {
     return (
       <div className="flex gap-3 px-4">
         <div className="w-8 h-8 rounded-full bg-[var(--primary)]/10 flex items-center justify-center shrink-0">
-          <Sun size={16} className="text-[var(--primary)]" />
+          <Heart size={16} className="text-[var(--primary)]" />
         </div>
         <div className="flex-1">
           <StreamingIndicator />
@@ -44,7 +44,7 @@ export function MessageBubble({ message, conversationId }: MessageBubbleProps) {
   return (
     <div className="flex gap-3 px-4">
       <div className="w-8 h-8 rounded-full bg-[var(--primary)]/10 flex items-center justify-center shrink-0">
-        <Sun size={16} className="text-[var(--primary)]" />
+        <Heart size={16} className="text-[var(--primary)]" />
       </div>
       <div className="flex-1 max-w-[85%]">
         <div className="bg-[var(--muted)] px-4 py-3 rounded-2xl rounded-tl-md">

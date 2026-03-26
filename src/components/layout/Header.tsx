@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Sun, Settings } from "lucide-react";
+import { Heart, Settings } from "lucide-react";
 
 export function Header() {
   return (
@@ -9,10 +9,10 @@ export function Header() {
       <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-[var(--primary)] flex items-center justify-center">
-            <Sun size={18} className="text-white" />
+            <Heart size={18} className="text-white" />
           </div>
           <span className="font-semibold text-[var(--foreground)]">
-            Daylight <span className="text-[var(--muted-foreground)] font-normal">Support</span>
+            SC County <span className="text-[var(--muted-foreground)] font-normal">HHS Assistant</span>
           </span>
         </Link>
 

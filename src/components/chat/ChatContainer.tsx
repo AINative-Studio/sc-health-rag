@@ -13,9 +13,9 @@ export function ChatContainer() {
     const [conversationId, setConversationId] = useState<string>("");
     const [sessionId] = useState(() =>
         typeof window !== "undefined"
-            ? sessionStorage.getItem("daylight-session") || (() => {
+            ? sessionStorage.getItem("sc-hhs-session") || (() => {
                   const id = uuidv4();
-                  sessionStorage.setItem("daylight-session", id);
+                  sessionStorage.setItem("sc-hhs-session", id);
                   return id;
               })()
             : uuidv4()

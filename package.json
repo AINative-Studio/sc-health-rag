@@ -1,14 +1,21 @@
 {
-  "name": "daylight-support-assistant",
+  "name": "sc-health-rag",
   "version": "0.1.0",
+  "description": "RAG chatbot for Santa Cruz County Health & Human Services - powered by AINative Studio & ZeroDB",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AINative-Studio/sc-health-rag"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "scrape": "node scripts/scrape-hhs.mjs"
   },
   "dependencies": {
+    "cheerio": "^1.2.0",
     "lucide-react": "^0.563.0",
     "next": "16.1.6",
     "react": "19.2.3",
