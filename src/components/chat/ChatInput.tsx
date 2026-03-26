@@ -39,7 +39,7 @@ export function ChatInput({ onSend, disabled = false }: ChatInputProps) {
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask about your Daylight device..."
+            placeholder="Ask about HHS programs, benefits, eligibility..."
             disabled={disabled}
             rows={1}
             className="w-full resize-none rounded-3xl border border-[var(--border)] bg-[var(--card)] px-4 py-3 pr-12 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] disabled:opacity-50 transition-all"

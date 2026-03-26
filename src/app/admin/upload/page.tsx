@@ -203,7 +203,7 @@ export default function UploadPage() {
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g., Getting Started with DC-1"
+            placeholder="e.g., Medi-Cal Eligibility Guide"
             className="w-full px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)]"
           />
         </div>
@@ -246,7 +246,7 @@ export default function UploadPage() {
             type="url"
             value={sourceUrl}
             onChange={(e) => setSourceUrl(e.target.value)}
-            placeholder="https://daylightcomputer.com/guides/..."
+            placeholder="https://www.santacruzhumanservices.org/..."
             className="w-full px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)]"
           />
         </div>

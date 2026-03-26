@@ -14,10 +14,10 @@ export function SuggestedQuestions({ onSelect }: SuggestedQuestionsProps) {
         <MessageCircleQuestion size={32} className="text-[var(--primary)]" />
       </div>
       <h2 className="text-xl font-semibold text-[var(--foreground)] mb-1">
-        Daylight Support Assistant
+        SC County HHS Assistant
       </h2>
       <p className="text-sm text-[var(--muted-foreground)] mb-6 text-center max-w-md">
-        Ask me anything about your Daylight device. I have access to setup guides, troubleshooting tips, and accessory recommendations.
+        Ask me about Santa Cruz County health and human services programs including Medi-Cal, CalFresh, CalWORKs, IHSS, and more.
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-lg">
         {SUGGESTED_QUESTIONS.map((question, index) => (

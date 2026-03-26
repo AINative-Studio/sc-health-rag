@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
                     return {
                         chunk_id: match?.chunk.id || r.vector_id,
                         guide_id: match?.chunk.guide_id || "",
-                        guide_title: match?.guide.title || "Daylight Guide",
+                        guide_title: match?.guide.title || "HHS Guide",
                         section_title: match?.chunk.section_title || "",
                         content: r.document,
                         content_preview: r.document.slice(0, 200),
