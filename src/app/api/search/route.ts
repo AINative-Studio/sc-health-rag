@@ -20,14 +20,21 @@ export async function POST(request: NextRequest) {
         // Vector search with keyword fallback
         if (isApiConfigured()) {
             try {
-                const vectorResults = await embeddings.search(query, top_k);
-                results = vectorResults.results.map((r, i) => {
+                const vectorResults = await embeddings.search(query, Math.max(top_k * 3, 15));
+                const filtered = vectorResults.results
+                    .filter((r) => {
+                        const doc = r.document.trim();
+                        if (doc.length < 80 && /^#{1,3}\s+/.test(doc)) return false;
+                        return true;
+                    })
+                    .slice(0, top_k);
+                results = filtered.map((r, i) => {
                     const match = chunkStore.findByContent(r.document);
                     return {
                         chunk_id: match?.chunk.id || r.vector_id,
                         guide_id: match?.chunk.guide_id || "",
-                        guide_title: match?.guide.title || "HHS Guide",
-                        section_title: match?.chunk.section_title || "",
+                        guide_title: match?.guide.title || (r.vector_metadata as Record<string, string>)?.guide_title || "HHS Guide",
+                        section_title: match?.chunk.section_title || (r.vector_metadata as Record<string, string>)?.section_title || "",
                         content: r.document,
                         content_preview: r.document.slice(0, 200),
                         relevance_score: 1 - i * 0.1,

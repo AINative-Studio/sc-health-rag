@@ -67,14 +67,23 @@ export async function POST(request: NextRequest) {
         // Search: vector search with keyword fallback
         if (apiAvailable) {
             try {
-                const vectorResults = await embeddings.search(sanitized, 5);
-                searchResults = vectorResults.results.map((r, i) => {
+                // Fetch extra results to filter out heading-only chunks
+                const vectorResults = await embeddings.search(sanitized, 15);
+                const allResults = vectorResults.results
+                    .filter((r) => {
+                        // Skip heading-only chunks (< 80 chars and starts with #)
+                        const doc = r.document.trim();
+                        if (doc.length < 80 && /^#{1,3}\s+/.test(doc)) return false;
+                        return true;
+                    })
+                    .slice(0, 5);
+                searchResults = allResults.map((r, i) => {
                     const match = chunkStore.findByContent(r.document);
                     return {
                         chunk_id: match?.chunk.id || r.vector_id,
                         guide_id: match?.chunk.guide_id || "",
-                        guide_title: match?.guide.title || "HHS Guide",
-                        section_title: match?.chunk.section_title || "",
+                        guide_title: match?.guide.title || (r.vector_metadata as Record<string, string>)?.guide_title || "HHS Guide",
+                        section_title: match?.chunk.section_title || (r.vector_metadata as Record<string, string>)?.section_title || "",
                         content: r.document,
                         content_preview: r.document.slice(0, 200),
                         relevance_score: 1 - i * 0.1,
@@ -281,32 +290,48 @@ function generateResponse(query: string, sources: SearchResult[]): string {
         return "I don't have specific information about that in my current knowledge base. I'd recommend contacting Santa Cruz County Health & Human Services directly:\n\n- **Phone**: (831) 454-4100\n- **Watsonville Office**: 18 W. Beach Street, Watsonville, CA 95076\n- **Santa Cruz Office**: 1020 Emeline Ave, Santa Cruz, CA 95060\n- **Online**: BenefitsCal.com\n\nIs there anything else about county health and human services I can help with?";
     }
 
-    const topSource = sources[0];
-    const queryLower = query.toLowerCase();
+    // Combine content from top sources (not just the first one)
+    // This handles cases where the top chunk is just a heading
+    const combinedParagraphs: string[] = [];
+    const seenContent = new Set<string>();
+    const guideTitle = sources[0].guide_title;
+
+    for (const source of sources.slice(0, 5)) {
+        const paragraphs = source.content.split("\n").filter((p) => p.trim());
+        for (const p of paragraphs) {
+            // Skip duplicates
+            const key = p.trim().toLowerCase().slice(0, 80);
+            if (seenContent.has(key)) continue;
+            seenContent.add(key);
+            combinedParagraphs.push(p);
+        }
+    }
 
     let response = "";
 
-    const paragraphs = topSource.content.split("\n").filter((p) => p.trim());
-    const relevantParagraphs = paragraphs.filter((p) => {
-        const pLower = p.toLowerCase();
-        const queryTerms = queryLower.split(/\s+/).filter((t) => t.length > 3);
-        return queryTerms.some((term) => pLower.includes(term));
-    });
-
-    if (relevantParagraphs.length > 0) {
-        response = `Based on our **${topSource.guide_title}** guide:\n\n`;
-        response += relevantParagraphs.slice(0, 8).join("\n\n");
+    if (combinedParagraphs.length > 0) {
+        response = `Based on the **${guideTitle}** guide:\n\n`;
+        response += combinedParagraphs.slice(0, 15).join("\n\n");
     } else {
-        response = `Here's what I found from the **${topSource.guide_title}** guide (${topSource.section_title}):\n\n`;
-        response += paragraphs.slice(0, 6).join("\n\n");
+        response = `I found a reference in **${guideTitle}** but couldn't extract detailed content. Please contact Santa Cruz County HHS at (831) 454-4100 for more information.`;
     }
 
-    if (sources.length > 1) {
+    // Add related guides from different guide titles
+    const relatedGuides = sources
+        .filter((s, i) => i > 0 && s.guide_title !== guideTitle)
+        .reduce((acc, s) => {
+            if (!acc.find((a) => a.guide_title === s.guide_title)) acc.push(s);
+            return acc;
+        }, [] as SearchResult[]);
+
+    if (relatedGuides.length > 0) {
         response += "\n\n---\n\n**Related guides you might find helpful:**\n";
-        for (let i = 1; i < Math.min(sources.length, 4); i++) {
-            response += `- ${sources[i].guide_title} (${sources[i].section_title})\n`;
+        for (const rg of relatedGuides.slice(0, 3)) {
+            response += `- ${rg.guide_title} (${rg.section_title})\n`;
         }
     }
+
+    response += "\n\n*This information is for general guidance only. For official eligibility determinations, contact Santa Cruz County HHS at (831) 454-4100.*";
 
     return response;
 }
